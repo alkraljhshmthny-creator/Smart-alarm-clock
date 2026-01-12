@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Penguin Alarm Pro - البراند العالمي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        /* إعدادات المتغيرات والثيمات الفخمة */
+        :root {
+            --bg: #020617; --card: rgba(30, 41, 59, 0.7); 
+            --primary: #38bdf8; --accent: #7dd3fc; --pro: #fbbf24;
+        }
+        [data-theme="sunset"] { --bg: #1e0505; --primary: #f97316; }
+        [data-theme="royal_gold"] { --bg: #0f1115; --primary: #fbbf24; }
+
+        /* خلفية النجوم المتحركة الأسطورية */
+        body {
+            background: var(--bg); color: white; font-family: 'Inter', sans-serif;
+            margin: 0; overflow-x: hidden; min-height: 100vh;
+            display: flex; flex-direction: column; align-items: center;
+        }
+        #stars-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;
+            background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
+        }
+        .star {
+            position: absolute; background: white; border-radius: 50%;
+            opacity: 0.5; animation: twinkle var(--d) infinite;
+        }
+        @keyframes twinkle { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; scale: 1.2; } }
+
+        /* التصميم الزجاجي (Glassmorphism) مثل ريبلت */
+        .glass-card {
+            background: var(--card); backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 24px;
+            padding: 25px; margin: 15px; width: 90%; max-width: 400px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); transition: 0.3s;
+        }
+        .glass-card:hover { border-color: var(--primary); transform: translateY(-5px); }
+
+        /* الساعة الرقمية الفخمة */
+        .clock {
+            font-family: 'Orbitron'; font-size: 4.5rem; font-weight: 900;
+            color: var(--primary); text-shadow: 0 0 30px var(--primary);
+            margin: 20px 0; letter-spacing: -2px;
+        }
+
+        /* الأزرار الاحترافية */
+        button {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: #020617; border: none; padding: 12px 25px;
+            border-radius: 14px; font-weight: 700; cursor: pointer;
+            transition: 0.2s; font-size: 1rem; width: 100%;
+        }
+        button:active { transform: scale(0.95); }
+        .btn-pro { background: linear-gradient(135deg, #fbbf24, #f59e0b); }
+
+        /* الإعلانات */
+        .ad-footer { width: 100%; max-width: 320px; margin: 20px 0; border-radius: 12px; overflow: hidden; }
+
+        /* التحديات */
+        .hidden { display: none; }
+        .challenge-box { text-align: center; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div id="stars-container"></div>
+
+    <div id="app-content">
+        <div style="margin-top: 40px;">
+            <img src="penguin.png" alt="Penguin" style="width: 70px; filter: drop-shadow(0 0 10px var(--primary));">
+            <h2 style="font-family: 'Orbitron'; letter-spacing: 2px;">SMART PENGUIN</h2>
+        </div>
+
+        <div class="clock" id="main-clock">00:00:00</div>
+
+        <div class="glass-card">
+            <h3 style="margin-top:0;">⏰ ضبط وقت الاستيقاظ</h3>
+            <input type="time" id="alarm-time" style="width:100%; padding:15px; border-radius:12px; border:none; background:#0f172a; color:white; font-size:1.5rem; text-align:center; margin-bottom:15px;">
+            <button onclick="activateAlarm()">تفعيل المنبه الذكي</button>
+        </div>
+
+        <div class="glass-card">
+            <h3>🎨 المظهر (Themes)</h3>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                <button onclick="setTheme('default')">الفضاء</button>
+                <button onclick="setTheme('sunset')">الغروب</button>
+                <button onclick="setTheme('royal_gold')">الملكي</button>
+                <button class="btn-pro" onclick="showPro()">البرو (6 ثيمات) ✨</button>
+            </div>
+        </div>
+
+        <div class="ad-footer">
+            <iframe data-aa='584089' src='//ad.a-ads.com/584089?size=320x50' style='width:320px; height:50px; border:0; background:transparent;'></iframe>
+        </div>
+    </div>
+
+    <div id="challenge-screen" class="hidden challenge-box" style="margin-top: 20vh;">
+        <h1 class="clock" style="color:#ef4444; text-shadow: 0 0 20px red;">⏰ استيقظ!!</h1>
+        <div class="glass-card">
+            <div id="math-ui">
+                <p id="math-question" style="font-size: 1.5rem; font-weight: bold;"></p>
+                <input type="number" id="math-answer" placeholder="الحل هنا..." style="padding:15px; border-radius:12px; width:80%; margin-bottom:10px; text-align:center;">
+                <button onclick="validateMath()">إيقاف المنبه (مستوى صعب)</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // توليد النجوم
+        const container = document.getElementById('stars-container');
+        for(let i=0; i<150; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.width = star.style.height = Math.random() * 3 + 'px';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.setProperty('--d', Math.random() * 3 + 2 + 's');
+            container.appendChild(star);
+        }
+
+        // منطق الساعة والمنبه
+        let alarmTime = null;
+        let isRinging = false;
+
+        function updateClock() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('en-US', { hour12: false });
+            document.getElementById('main-clock').innerText = timeStr;
+            
+            if (alarmTime === timeStr.substring(0,5) && !isRinging) {
+                triggerAlarm();
+            }
+        }
+        setInterval(updateClock, 1000);
+
+        function activateAlarm() {
+            alarmTime = document.getElementById('alarm-time').value;
+            alert("تم التفعيل! البطريق يراقب أحلامك الآن 🐧");
+        }
+
+        function triggerAlarm() {
+            isRinging = true;
+            document.getElementById('app-content').classList.add('hidden');
+            document.getElementById('challenge-screen').classList.remove('hidden');
+            generateMath();
+        }
+
+        function generateMath() {
+            // مسألة رياضية متقدمة (مثل ريبلت)
+            const a = Math.floor(Math.random() * 50) + 10;
+            const b = Math.floor(Math.random() * 50) + 10;
+            const c = Math.floor(Math.random() * 10) + 2;
+            window.answer = (a + b) - c;
+            document.getElementById('math-question').innerText = `احسب: (${a} + ${b}) - ${c}`;
+        }
+
+        function validateMath() {
+            if(parseInt(document.getElementById('math-answer').value) === window.answer) {
+                isRinging = false;
+                document.getElementById('challenge-screen').classList.add('hidden');
+                document.getElementById('app-content').classList.remove('hidden');
+                alert("أحسنت يا بطل! استيقاظ عالمي 🐧🚀");
+            } else {
+                alert("إجابة خاطئة! المنبه مستمر 🐧💢");
+                generateMath();
+            }
+        }
+
+        function setTheme(t) { document.body.setAttribute('data-theme', t); }
+        function showPro() { 
+            alert("للاشتراك في PRO والحصول على 20 ميزة + 6 ثيمات:\nأرسل 5$ للمحفظة:\nCafoCvqgkJKKij6Q8xeT95zHaNsktX8Bpf5fu5NUcoRG");
+        }
+    </script>
+</body>
+</html>
